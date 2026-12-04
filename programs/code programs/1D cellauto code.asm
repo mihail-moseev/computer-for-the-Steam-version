@@ -94,7 +94,7 @@ right: ;настройки для правой половины
   st c, center_jmp + 1
   ld c, display_right ;читаем правую половину
   jmp center
-void db 0, 0
+terminal db 0, 0 ;порты терминала (не используются)
 display_left db 0 ;левая половина дисплея
 display_right db 0 ;правая половина дисплея
 in db 0 ;ввод
