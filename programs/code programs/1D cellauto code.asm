@@ -1,13 +1,14 @@
+st a, count
 mode:
-  ld a, in ;читаем режим
+  ld a, in_out ;читаем режим
   dec a ;если введён первый, генерируем случайные клетки
   jz random
   dec a ;если второй, спрашиваем стартовые клетки у пользователя
   jnz mode
 set:
-  ld a, in ;читаем клетки для левой половины
+  ld a, in_out ;читаем клетки для левой половины
   st a, display_left ;сохраняем и выводим
-  ld a, in ;читаем клетки для правой половины
+  ld a, in_out ;читаем клетки для правой половины
   st a, display_right ;сохраняем и выводим
   jmp read_rule ;переходим к чтению правила
 random:
@@ -16,7 +17,7 @@ random:
   st a, display_left ;сохраняем и выводим
   st b, display_right ;сохраняем и выводим
 read_rule:
-  ld a, in ;читаем правило
+  ld a, in_out ;читаем правило
   st a, rule ;сохраняем
 clear_start:
   clr a ;очищаем
@@ -85,6 +86,19 @@ set_center:
   st b, d
   dec d
   jmp center_loop ;повторяем
+void db 0, 0, 0, 0, 0, 0, 0
+byte db 0 ;байт
+stop db 0 ;флаг
+i db 0 ;счётчик
+rule db 0 ;правило
+save db 0 ;сохранение
+display_right db 0 ;левая половина дисплея
+display_left db 0 ;правая половина дисплея
+count db 0
+count_x256 db 0
+terminal db 0, 0 ;порты терминала (не используются)
+in_out db 0b01000100 ;ввод
+bank db 0 ;банк (не используется)
 right: ;настройки для правой половины
   ldi c, 0b00000001 ;угловые начинаются с 1 позиции
   st c, set_edge + 1
@@ -94,11 +108,6 @@ right: ;настройки для правой половины
   st c, center_jmp + 1
   ld c, display_right ;читаем правую половину
   jmp center
-terminal db 0, 0 ;порты терминала (не используются)
-display_left db 0 ;левая половина дисплея
-display_right db 0 ;правая половина дисплея
-in db 0 ;ввод
-bank db 0 ;банк (не используется)
 draw: ;отрисовка
   ldi c, cells ;адрес клеток
 draw_loop_start:
@@ -136,11 +145,13 @@ end: ;конец
   st a, display_left ;сохраняем и выводим
   ld a, byte ;читаем правую половину
   st a, display_right ;сохраняем и выводим
+  ld a, count
+  inc a
+  st a, count
+  jnz clear_start
+  ld a, count_x256
+  inc a
+  st a, count_x256
   jmp clear_start ;повторяем
-byte db 0 ;байт
-stop db 0 ;флаг
-i db 0 ;счётчик
-rule db 0 ;правило
-save db 0 ;сохранение
 cells db 0, 0, 0, 0, 0, 0, 0, 0, ;клетки
 0, 0, 0, 0, 0, 0, 0, 0
