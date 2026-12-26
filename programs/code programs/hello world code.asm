@@ -1,4 +1,6 @@
-ldi d, 0x7d
+ldi a, 0b01000000
+st a, 0x7e
+ldi d, 0x79
 ldi c, image_right ;адрес правой части изображения
 ldi b, 16 ;счётчик
 loop_right:
